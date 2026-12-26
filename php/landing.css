@@ -1,0 +1,400 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+body{
+    background:#111;
+}
+.landing{
+    position:relative;
+    height:100vh;
+    background:url("images/landing.jpg") center/cover no-repeat;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+.overlay{
+    position:absolute;
+    inset:0;
+    background:rgba(47, 44, 44, 0.278);
+}
+.content{
+    position:relative;
+    z-index:2;
+}
+.line{
+    width:80px;
+    height:3px;
+    background:#c9a84c;
+    margin:0 auto 30px;
+}
+.content h1{
+    font-family:'Orbitron',sans-serif;
+    font-size:60px;
+    color:#dbd6b6;
+}
+.content p{
+    color:#c9a84c;
+    letter-spacing:5px;
+    margin:20px 0 40px;
+}
+.GameButton button{
+    background:#c9a84c;
+    color:#000;
+    border:none;
+    padding:15px 40px;
+    font-size:16px;
+    font-weight:bold;
+    cursor:pointer;
+    transition:.3s;
+}
+.GameButton button:hover{
+    background:rgb(238, 231, 202);
+    transform:translateY(-3px);
+}
+.about{
+    background:#111;
+    color:white;
+    padding:80px 10%;
+}
+.about-container{
+    display:flex;
+    align-items:center;
+    gap:50px;
+}
+.about-image,
+.about-text{
+    flex:1;
+}
+.about-image img{
+    width:100%;
+    border-radius:10px;
+}
+.about-text h2{
+    color:#c9a84c;
+    margin-bottom:20px;
+    font-family:'Orbitron',sans-serif;
+}
+.about-text p{
+    line-height:1.8;
+}
+.games-section{
+    background:#000;
+    padding:50px 0;
+}
+.games-title{
+    text-align:center;
+    color:#c9a84c;
+    font-family:'Orbitron',sans-serif;
+    font-size:40px;
+    margin-bottom:40px;
+}
+.games-grid{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:0;
+}
+.games-grid img{
+    width:100%;
+    height:180px;
+    object-fit:cover;
+    display:block;
+    transition:0.3s;
+}
+.games-grid img:hover{
+    transform:scale(1.03);
+    z-index:1;
+}
+.availability-section{
+    padding:80px 10%;
+    background:#111;
+    text-align:center;
+}
+
+.availability-title{
+    color:#c9a84c;
+    font-size:40px;
+    margin-bottom:30px;
+    font-family:'Orbitron',sans-serif;
+}
+
+.schedule{
+    display:grid;
+    grid-template-columns:100px repeat(7,1fr);
+    gap:4px;
+    max-width:1000px;
+    margin:auto;
+}
+
+.schedule-header,
+.time{
+    background:#222;
+    color:white;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    height:50px;
+}
+.cell{
+    height:50px;
+    border-radius:4px;
+}
+.available{
+    background:#1b1b1b;
+    border:1px solid #444;
+}
+.booked{
+    background:#c9a84c;
+}
+.cell{
+    height:50px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:12px;
+    color:white;
+    font-weight:600;
+    text-align:center;
+}
+.booked{
+    background:#c9a84c;
+    color:black;
+}
+.console-section{
+    background:#000;
+    padding:80px 5%;
+}
+.console-title{
+    text-align:center;
+    color:#c9a84c;
+    font-family:'Orbitron',sans-serif;
+    margin-bottom:40px;
+}
+.console-container{
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+    background:#000;
+}
+.console-card{
+    width:300px;
+    background:#1a1a1a;
+    transition:.3s;
+}
+.console-card:hover{
+    transform:translateY(-10px);
+}
+.console-card img{
+    width:100%;
+    height: 300px;
+    object-fit:cover;
+}
+.console-info{
+    padding:20px;
+    color:white;
+}
+.console-info h3{
+    color:#c9a84c;
+    margin-bottom:10px;
+}
+.contact-section{
+    display: flex;
+    gap:40px;
+    width: 100%;
+    min-height:500px;
+    background:#111;
+    color:white;
+    padding:60px;
+}
+
+.contact-content h2{
+    color:#d4af37;
+    font-size:40px;
+    margin-bottom:20px;
+    letter-spacing:3px;
+}
+
+.contact-content p{
+    font-size:18px;
+    line-height:1.8;
+}
+
+.contact-info{
+    margin-top:25px;
+}
+
+.contact-info p{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    margin:15px 0;
+}
+
+.contact-info i{
+    color:#d4af37;
+    font-size:20px;
+}
+
+.social-icons{
+    margin-top:25px;
+}
+
+.social-icons a{
+    color:#d4af37;
+    font-size:28px;
+    margin-right:20px;
+    transition:.3s;
+}
+
+.social-icons a:hover{
+    color:white;
+}
+.calendar-controls{
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.calendar-controls input{
+    padding:8px 12px;
+    border-radius:5px;
+}
+#calendar{
+    max-width: 95%;
+    margin: 40px auto;
+    background: #1a1a1a;
+    padding: 20px;
+    border-radius: 12px;
+}
+
+.fc {
+    color: white;
+}
+
+.fc-toolbar-title{
+    color:#c9a84c;
+    font-family:'Orbitron',sans-serif;
+}
+
+.fc-button{
+    background:#c9a84c !important;
+    border:none !important;
+    color:black !important;
+}
+
+.fc-event{
+    background:#28a745 !important;
+    border:none !important;
+}
+/* ===== BOOKING CALENDAR ===== */
+.availability-section {
+    padding: 60px 20px;
+}
+
+#calendar {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #0f1118;
+    border: 1px solid #2a2f45;
+    border-radius: 14px;
+    box-shadow: 0 0 30px rgba(0, 112, 255, 0.15);
+
+    --fc-page-bg-color: #0f1118;
+    --fc-border-color: #2a2f45;
+    --fc-neutral-bg-color: #171a26;
+    --fc-today-bg-color: rgba(0, 112, 255, 0.10);
+    --fc-now-indicator-color: #ff3b5c;
+    --fc-event-bg-color: #0070ff;
+    --fc-event-border-color: #0070ff;
+    --fc-event-text-color: #fff;
+    --fc-button-bg-color: #171a26;
+    --fc-button-border-color: #2a2f45;
+    --fc-button-hover-bg-color: #0070ff;
+    --fc-button-hover-border-color: #0070ff;
+    --fc-button-active-bg-color: #0070ff;
+    --fc-button-active-border-color: #0070ff;
+    color: #e8eaf2;
+}
+
+/* Toolbar */
+#calendar .fc-toolbar-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.3rem;
+    letter-spacing: 1px;
+    color: #fff;
+}
+#calendar .fc-button {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    border-radius: 8px;
+    box-shadow: none !important;
+}
+
+/* Day headers */
+#calendar .fc-col-header-cell {
+    background: #171a26;
+    padding: 10px 0;
+}
+#calendar .fc-col-header-cell-cushion {
+    color: #fff;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Time labels on the left */
+#calendar .fc-timegrid-slot {
+    height: 4.2em;
+}
+#calendar .fc-timegrid-slot-label-cushion {
+    color: #9aa3c0;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding-right: 10px;
+}
+#calendar .fc-timegrid-axis {
+    background: #171a26;
+}
+
+/* Grid lines */
+#calendar .fc-theme-standard td,
+#calendar .fc-theme-standard th,
+#calendar .fc-theme-standard .fc-scrollgrid {
+    border-color: #2a2f45;
+}
+
+/* Booked events */
+#calendar .fc-timegrid-event {
+    border-radius: 8px;
+    border: none;
+    border-left: 4px solid #00d4ff;
+    background: linear-gradient(135deg, #0070ff, #5a2dff);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+    padding: 3px 6px;
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+#calendar .fc-event-main {
+    overflow: hidden;
+}
+
+/* Month view */
+#calendar .fc-daygrid-day-number {
+    color: #cfd4e8;
+    text-decoration: none;
+}
+#calendar .fc-daygrid-event {
+    border-radius: 6px;
+    padding: 2px 5px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    #calendar { padding: 10px; }
+    #calendar .fc-toolbar { flex-direction: column; gap: 10px; }
+    #calendar .fc-toolbar-title { font-size: 1rem; }
+    #calendar .fc-timegrid-slot { height: 3.4em; }
+}
