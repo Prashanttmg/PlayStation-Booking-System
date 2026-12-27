@@ -398,3 +398,263 @@ body{
     #calendar .fc-toolbar-title { font-size: 1rem; }
     #calendar .fc-timegrid-slot { height: 3.4em; }
 }
+
+/* =================================
+   NAMUZ PLAYSTATION - RESPONSIVE UI
+================================= */
+
+/* Prevent horizontal overflow */
+html, body {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img, video {
+    max-width: 100%;
+}
+
+/* Desktop and tablet adjustments */
+.about,
+.contact-section {
+    width: 100%;
+}
+
+/* Tablets */
+@media screen and (max-width: 1024px) {
+
+    .content h1 {
+        font-size: 48px;
+    }
+
+    .games-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .about {
+        padding: 60px 5%;
+    }
+
+    .about-container {
+        gap: 30px;
+    }
+
+    .schedule {
+        grid-template-columns: 80px repeat(7, minmax(75px, 1fr));
+        overflow-x: auto;
+    }
+}
+
+/* Mobile phones */
+@media screen and (max-width: 768px) {
+
+    /* Landing section */
+    .landing {
+        min-height: 100svh;
+        height: auto;
+        padding: 100px 20px;
+        background-position: center;
+    }
+
+    .content {
+        width: 100%;
+        padding: 0 10px;
+    }
+
+    .content h1 {
+        font-size: clamp(28px, 8vw, 42px);
+        line-height: 1.3;
+    }
+
+    .content p {
+        font-size: 12px;
+        letter-spacing: 2px;
+        line-height: 1.8;
+        margin: 18px 0 30px;
+    }
+
+    .line {
+        margin-bottom: 20px;
+    }
+
+    .GameButton button {
+        padding: 14px 28px;
+        font-size: 14px;
+    }
+
+    /* About section */
+    .about {
+        padding: 45px 20px;
+    }
+
+    .about-container {
+        flex-direction: column;
+        gap: 25px;
+    }
+
+    .about-image,
+    .about-text {
+        width: 100%;
+    }
+
+    .about-text h2 {
+        font-size: 25px;
+    }
+
+    .about-text p {
+        font-size: 14px;
+        line-height: 1.8;
+    }
+
+    /* Games section */
+    .games-section {
+        padding: 40px 15px;
+    }
+
+    .games-title,
+    .availability-title {
+        font-size: 26px;
+        margin-bottom: 25px;
+    }
+
+    .games-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 5px;
+    }
+
+    .games-grid img {
+        height: 130px;
+    }
+
+    /* Availability schedule */
+    .availability-section {
+        padding: 45px 12px;
+    }
+
+    .schedule {
+        grid-template-columns: 75px repeat(7, 75px);
+        gap: 3px;
+        overflow-x: auto;
+        max-width: 100%;
+    }
+
+    .schedule-header,
+    .time,
+    .cell {
+        min-width: 75px;
+        height: 45px;
+        font-size: 11px;
+    }
+
+    /* Console cards */
+    .console-section {
+        padding: 45px 15px;
+    }
+
+    .console-container {
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+    }
+
+    .console-card {
+        width: 100%;
+        max-width: 380px;
+    }
+
+    .console-card img {
+        height: 230px;
+    }
+
+    /* Contact section */
+    .contact-section {
+        flex-direction: column;
+        gap: 25px;
+        min-height: auto;
+        padding: 40px 20px;
+    }
+
+    .contact-content h2 {
+        font-size: 27px;
+        letter-spacing: 1px;
+    }
+
+    .contact-content p {
+        font-size: 15px;
+    }
+
+    .contact-info p {
+        font-size: 14px;
+        gap: 10px;
+        overflow-wrap: anywhere;
+    }
+
+    .social-icons a {
+        font-size: 25px;
+        margin-right: 15px;
+    }
+
+    /* FullCalendar */
+    #calendar {
+        width: 100%;
+        max-width: 100%;
+        padding: 8px;
+        margin: 20px auto;
+        overflow: hidden;
+    }
+
+    #calendar .fc-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    #calendar .fc-toolbar-title {
+        font-size: 15px;
+        text-align: center;
+    }
+
+    #calendar .fc-button {
+        font-size: 10px;
+        padding: 5px 7px;
+    }
+
+    #calendar .fc-col-header-cell-cushion {
+        font-size: 10px;
+    }
+
+    #calendar .fc-timegrid-slot-label-cushion {
+        font-size: 10px;
+        padding-right: 3px;
+    }
+
+    #calendar .fc-event {
+        font-size: 10px;
+    }
+}
+
+/* Small phones */
+@media screen and (max-width: 380px) {
+
+    .content h1 {
+        font-size: 27px;
+    }
+
+    .content p {
+        font-size: 10px;
+        letter-spacing: 1px;
+    }
+
+    .games-grid img {
+        height: 105px;
+    }
+
+    .console-card img {
+        height: 200px;
+    }
+
+    .contact-section {
+        padding: 30px 15px;
+    }
+}

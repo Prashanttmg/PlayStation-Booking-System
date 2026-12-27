@@ -189,6 +189,7 @@ if($booking_date == $today && $start_time <= $current_time){
 <!DOCTYPE html>
 <html>
 <head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Book Now</title>
     <style>
         body{

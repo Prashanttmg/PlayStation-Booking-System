@@ -178,6 +178,6 @@ document.addEventListener('DOMContentLoaded', function () {
 
     calendar.render();
 });
-</script>l
+</script>
 </body>
 </html>
