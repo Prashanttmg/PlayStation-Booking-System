@@ -1,6 +1,6 @@
-
 <?php
 session_start();
+date_default_timezone_set('Asia/Kathmandu');
 include 'config.php';
 
 if(!isset($_SESSION['UserID'])){
@@ -16,7 +16,6 @@ if(isset($_POST['book'])){
     $start_time = trim($_POST['start_time'] ?? '');
     $duration = trim($_POST['duration'] ?? '');
 
-    // 1. Check empty fields
     if(empty($console_id) || empty($booking_date) ||
        empty($start_time) || empty($duration)){
 
@@ -26,7 +25,6 @@ if(isset($_POST['book'])){
         exit();
     }
 
-    // 2. Validate console ID
     if(!ctype_digit($console_id) || $console_id <= 0){
 
         echo "<script>alert('Invalid console selection');
@@ -35,7 +33,6 @@ if(isset($_POST['book'])){
         exit();
     }
 
-    // Check whether console exists
     $stmt = $conn->prepare(
         "SELECT ConsoleID FROM console WHERE ConsoleID = ?"
     );
@@ -49,8 +46,6 @@ if(isset($_POST['book'])){
         </script>";
         exit();
     }
-
-    // 3. Validate booking date
     $date = DateTime::createFromFormat('!Y-m-d', $booking_date);
 
     if(!$date || $date->format('Y-m-d') != $booking_date){
@@ -61,51 +56,64 @@ if(isset($_POST['book'])){
         exit();
     }
 
-    $today = date("Y-m-d");
 
-    if($booking_date < $today){
+// Allowed booking time slots
+$allowed_times = [
+    "10:00:00",
+    "11:00:00",
+    "12:00:00",
+    "13:00:00",
+    "14:00:00",
+    "15:00:00",
+    "16:00:00",
+    "17:00:00",
+    "18:00:00",
+    "19:00:00",
+    "20:00:00"
+];
 
-        echo "<script>alert('Past dates are not allowed');
+// Validate selected time
+if(!in_array($start_time, $allowed_times, true)){
+    echo "<script>
+        alert('Invalid time slot selected');
         window.history.back();
-        </script>";
-        exit();
-    }
+    </script>";
+    exit();
+}
 
-    // 4. Validate available time slots
-    $allowed_times = [
-        "10:00:00",
-        "11:00:00",
-        "12:00:00",
-        "13:00:00",
-        "14:00:00",
-        "15:00:00",
-        "16:00:00",
-        "17:00:00",
-        "18:00:00",
-        "19:00:00",
-        "20:00:00"
-    ];
+// Prevent past dates
+$today = date("Y-m-d");
 
-    if(!in_array($start_time, $allowed_times, true)){
-
-        echo "<script>alert('Invalid time slot selected');
+if($booking_date < $today){
+    echo "<script>
+        alert('Past dates are not allowed');
         window.history.back();
-        </script>";
-        exit();
-    }
-    // 5. Prevent booking past time
-    if($booking_date == $today){
+    </script>";
+    exit();
+}
 
-        if($start_time <= date("H:i:s")){
+// Allow booking only within 21 days
+$max_date = date("Y-m-d", strtotime("+21 days"));
 
-            echo "<script>alert('Past time slots are not allowed');
-            window.history.back();
-            </script>";
-            exit();
-        }
-    }
+if($booking_date > $max_date){
+    echo "<script>
+        alert('You can only book up to 21 days in advance.');
+        window.history.back();
+    </script>";
+    exit();
+}
 
-    // 6. Validate number of players
+// Prevent past and ongoing slots today
+$current_time = date("H:i:s");
+
+if($booking_date == $today && $start_time <= $current_time){
+    echo "<script>
+        alert('This slot has already started or is ongoing. Please select a future time.');
+        window.history.back();
+    </script>";
+    exit();
+}
+
     if(!ctype_digit($duration) ||
        (int)$duration < 1 || (int)$duration > 4){
 
@@ -115,7 +123,6 @@ if(isset($_POST['book'])){
         exit();
     }
 
-    // 7. Check console availability
     $stmt = $conn->prepare("
         SELECT BookingID
         FROM booking
@@ -269,14 +276,24 @@ if(isset($_POST['book'])){
                 <option value="">Select Console</option>
 
                 <?php
-                $console_result = mysqli_query($conn, "SELECT * FROM console");
+                $console_result = mysqli_query(
+                    $conn,
+                    "SELECT ConsoleID, ConsoleName, ImagePath, MaxPlayers, Availability
+                    FROM console
+                    WHERE Availability = 'Available'
+                    ORDER BY ConsoleID"
+                );
 
                 while($console = mysqli_fetch_assoc($console_result)) {
-                    echo "<option value='".$console['ConsoleID']."'>".
-                        htmlspecialchars($console['ConsoleName']).
-                        "</option>";
+
+                    echo '<option
+                        value="'.(int)$console['ConsoleID'].'"
+                        data-image="'.htmlspecialchars($console['ImagePath'] ?? '', ENT_QUOTES).'"
+                        data-max="'.(int)$console['MaxPlayers'].'"
+                    >'.htmlspecialchars($console['ConsoleName']).'</option>';
                 }
                 ?>
+
             </select>
 
             <label>Date</label>
@@ -284,6 +301,7 @@ if(isset($_POST['book'])){
 
             <label>Start Time</label>
             <select name="start_time">
+                <option value="">Select Time</option>
                 <option value="10:00:00">10:00 AM</option>
                 <option value="11:00:00">11:00 AM</option>
                 <option value="12:00:00">12:00 PM</option>
@@ -305,31 +323,31 @@ if(isset($_POST['book'])){
         </div>
 
         <div class="image-section">
-            <img id="consoleImage" src="images/tv1.jpg" alt="console Setup">
+            <img id="consoleImage" src="images/tv1.jpg" alt="Console Setup">
         </div>
+
     </div>
 </form>
 </div>
 <script>
-function changeConsoleImage(){
+function changeConsoleImage() {
 
-    let console = document.getElementById("consoleSelect").value;
-    let img = document.getElementById("consoleImage");
+    const select = document.getElementById("consoleSelect");
+    const selectedOption = select.options[select.selectedIndex];
 
-    if(console=="1"){
-        img.src="images/tv1.jpg";
+    const img = document.getElementById("consoleImage");
+
+    if (!select.value) {
+        img.src = "images/tv1.jpg";
+        return;
     }
-    else if(console=="2"){
-        img.src="images/tv2.jpg";
-    }
-    else if(console=="3"){
-        img.src="images/tv3.jpg";
-    }
-    else if(console=="4"){
-        img.src="images/tv4.jpg";
-    }
-    else if(console=="5"){
-        img.src="images/tv5.jpg";
+
+    const imagePath = selectedOption.dataset.image;
+
+    if (imagePath) {
+        img.src = imagePath;
+    } else {
+        img.src = "images/tv1.jpg";
     }
 }
 </script>

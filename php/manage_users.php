@@ -1,48 +1,94 @@
+
 <?php
 session_start();
 include 'config.php';
 
-
-if(!isset($_SESSION['UserID']) || $_SESSION['Role']!='admin'){
+if(!isset($_SESSION['UserID']) || $_SESSION['Role'] != 'admin'){
     header("Location: login.php");
     exit();
 }
 
-if(isset($_GET['delete']))
-    {
-        $id = intval($_GET['delete']);
-        if($id == $_SESSION['UserID']){ 
-            echo "<script> alert('You cannot delete your own admin account.');
+if(isset($_GET['delete'])){
+
+    $id = intval($_GET['delete']);
+
+    // Prevent deleting own admin account
+    if($id == $_SESSION['UserID']){
+        echo "<script>
+            alert('You cannot delete your own admin account.');
             window.location='manage_users.php';
-            </script>"; 
-            exit(); 
-        }
-        mysqli_begin_transaction($conn); 
-        try {
-        $sql = "DELETE FROM tournament_participants WHERE UserID = $id";
-        if(!mysqli_query($conn, $sql)){ throw new Exception(mysqli_error($conn));
-        } 
-        $sql = "DELETE FROM booking WHERE UserID = $id";
-        if(!mysqli_query($conn, $sql)){ throw new Exception(mysqli_error($conn));
-        }  
-        $sql = "DELETE FROM user WHERE UserID = $id"; 
-        if(!mysqli_query($conn, $sql)){ throw new Exception(mysqli_error($conn)); 
-        }  
-        mysqli_commit($conn); 
-        echo "<script> alert('User deleted successfully.'); 
-        window.location='manage_users.php';
-        </script>"; 
-        exit(); 
-        } 
-        catch(Exception $e) 
-        {  
-            mysqli_rollback($conn); 
-            echo "<script> alert('Delete failed: " . addslashes($e->getMessage()) . "');
-            window.location='manage_users.php'; 
-            </script>"; 
-            exit(); 
-        }
+        </script>";
+        exit();
     }
+
+    // Check if user has any booking
+    $bookingCheck = mysqli_prepare(
+        $conn,
+        "SELECT BookingID FROM booking WHERE UserID = ? LIMIT 1"
+    );
+
+    mysqli_stmt_bind_param($bookingCheck, "i", $id);
+    mysqli_stmt_execute($bookingCheck);
+    $bookingResult = mysqli_stmt_get_result($bookingCheck);
+
+    // Check if user participates in any tournament
+    $tournamentCheck = mysqli_prepare(
+        $conn,
+        "SELECT TournamentID FROM tournament_participants
+         WHERE UserID = ? LIMIT 1"
+    );
+
+    mysqli_stmt_bind_param($tournamentCheck, "i", $id);
+    mysqli_stmt_execute($tournamentCheck);
+    $tournamentResult = mysqli_stmt_get_result($tournamentCheck);
+
+    $hasBooking = mysqli_num_rows($bookingResult) > 0;
+    $hasTournament = mysqli_num_rows($tournamentResult) > 0;
+
+    // Prevent deletion if user has booking or tournament participation
+    if($hasBooking || $hasTournament){
+
+        $message = "Cannot delete this user.";
+
+        if($hasBooking && $hasTournament){
+            $message .= "\\nUser has bookings and tournament participation.";
+        }
+        elseif($hasBooking){
+            $message .= "\\nUser has an existing booking.";
+        }
+        elseif($hasTournament){
+            $message .= "\\nUser has tournament participation.";
+        }
+
+        echo "<script>
+            alert(" . json_encode($message) . ");
+            window.location='manage_users.php';
+        </script>";
+        exit();
+    }
+
+    // Delete user only if no booking or tournament participation
+    $delete = mysqli_prepare(
+        $conn,
+        "DELETE FROM user WHERE UserID = ?"
+    );
+
+    mysqli_stmt_bind_param($delete, "i", $id);
+
+    if(mysqli_stmt_execute($delete)){
+        echo "<script>
+            alert('User deleted successfully.');
+            window.location='manage_users.php';
+        </script>";
+    }else{
+        echo "<script>
+            alert('Failed to delete user.');
+            window.location='manage_users.php';
+        </script>";
+    }
+
+    exit();
+}
 ?>
 
 <?php include 'admin_header.php'; ?>
@@ -61,25 +107,35 @@ if(isset($_GET['delete']))
         </tr>
 
         <?php
-        $result = mysqli_query($conn,"SELECT * FROM user ORDER BY UserID DESC");
+        $result = mysqli_query(
+            $conn,
+            "SELECT * FROM user ORDER BY UserID DESC"
+        );
 
-        while($row=mysqli_fetch_assoc($result))
-        {
+        while($row = mysqli_fetch_assoc($result)){
         ?>
+
         <tr>
-            <td><?= $row['UserID']; ?></td>
-            <td><?= $row['FullName']; ?></td>
-            <td><?= $row['Email']; ?></td>
-            <td><?= $row['Phone']; ?></td>
-            <td><?= $row['Role']; ?></td>
+            <td><?= htmlspecialchars($row['UserID']); ?></td>
+            <td><?= htmlspecialchars($row['FullName']); ?></td>
+            <td><?= htmlspecialchars($row['Email']); ?></td>
+            <td><?= htmlspecialchars($row['Phone']); ?></td>
+            <td><?= htmlspecialchars($row['Role']); ?></td>
+
             <td>
-                <a href="?delete=<?= $row['UserID']; ?>"
-                onclick="return confirm('Delete this user?')">
-                Delete
-                </a>
+                <?php if($row['UserID'] == $_SESSION['UserID']){ ?>
+                    <span style="color:gray;">Your Account</span>
+                <?php } else { ?>
+                    <a href="?delete=<?= $row['UserID']; ?>"
+                       onclick="return confirm('Are you sure you want to delete this user?')">
+                        Delete
+                    </a>
+                <?php } ?>
             </td>
         </tr>
+
         <?php } ?>
+
     </table>
 </div>
 
@@ -88,20 +144,28 @@ if(isset($_GET['delete']))
     padding:30px;
     color:white;
 }
+
 table{
     width:100%;
     border-collapse:collapse;
 }
+
 th,td{
     border:1px solid #c9a84c;
     padding:12px;
 }
+
 th{
     background:#c9a84c;
     color:black;
 }
+
 a{
     color:red;
     text-decoration:none;
+}
+
+a:hover{
+    color:#ff6666;
 }
 </style>

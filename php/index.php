@@ -86,7 +86,6 @@ while ($row = mysqli_fetch_assoc($result)) {
             <img src="images/fall.jpg" alt="Call of Duty">
             <img src="images/ghost.jpg" alt="Call of Duty">
             <img src="images/mk11.jpg" alt="Mortal Kombat 11">
-
         </div>
 </section>
     <section class="availability-section">

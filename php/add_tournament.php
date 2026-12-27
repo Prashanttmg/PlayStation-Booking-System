@@ -1,82 +1,120 @@
+
 <?php
 session_start();
 include 'config.php';
-if(!isset($_SESSION['UserID']) || $_SESSION['Role'] != 'admin')
-{
+
+if (!isset($_SESSION['UserID']) || $_SESSION['Role'] != 'admin') {
     header("Location: login.php");
     exit();
 }
 
-if(isset($_POST['add_tournament']))
-{
-    $name = trim($_POST['tournament_name']);
-    $game = trim($_POST['game_name']);
-    $date = $_POST['tournament_date'];
-    $time = $_POST['start_time'];
-    $entry_fee = intval($_POST['entry_fee']);
-    $max_players = intval($_POST['max_players']);
-    $status = $_POST['status'];
+$error = "";
 
-    if(empty($name) || empty($game) || empty($date) || empty($time))
-    {
+if (isset($_POST['add_tournament'])) {
+
+    $name = trim($_POST['tournament_name'] ?? '');
+    $game = trim($_POST['game_name'] ?? '');
+    $date = trim($_POST['tournament_date'] ?? '');
+    $time = trim($_POST['start_time'] ?? '');
+    $entry_fee = $_POST['entry_fee'] ?? '';
+    $max_players = $_POST['max_players'] ?? '';
+    $status = $_POST['status'] ?? '';
+
+    if (
+        empty($name) ||
+        empty($game) ||
+        empty($date) ||
+        empty($time) ||
+        $entry_fee === '' ||
+        $max_players === '' ||
+        empty($status)
+    ) {
         $error = "Please fill all required fields.";
     }
 
-    elseif($entry_fee < 0)
-    {
-        $error = "Entry fee cannot be negative.";
+    elseif (strlen($name) < 3 || strlen($name) > 100) {
+        $error = "Tournament name must be between 3 and 100 characters.";
     }
 
-    elseif($max_players < 2 || $max_players > 32)
-    {
+    elseif (strlen($game) < 2 || strlen($game) > 100) {
+        $error = "Game name must be between 2 and 100 characters.";
+    }
+
+    elseif (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) ||
+            !checkdate(
+                (int)substr($date, 5, 2),
+                (int)substr($date, 8, 2),
+                (int)substr($date, 0, 4)
+            )) {
+        $error = "Please enter a valid tournament date.";
+    }
+
+    elseif ($date < date('Y-m-d')) {
+        $error = "Tournament date cannot be in the past.";
+    }
+
+    elseif (!preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time)) {
+        $error = "Please enter a valid start time.";
+    }
+
+    elseif (!ctype_digit((string)$entry_fee) || (int)$entry_fee < 0) {
+        $error = "Entry fee must be a valid non-negative number.";
+    }
+
+    // Maximum players validation
+    elseif (!ctype_digit((string)$max_players) ||
+            (int)$max_players < 2 ||
+            (int)$max_players > 32) {
         $error = "Maximum players must be between 2 and 32.";
     }
 
-    else
-    {
+    // Status validation
+    elseif (!in_array($status, ['Upcoming', 'Ongoing', 'Completed'], true)) {
+        $error = "Invalid tournament status.";
+    }
 
-        if($date < date('Y-m-d'))
-        {
-            $error = "Tournament date cannot be in the past.";
-        }
-        else
-        {
-            $stmt = mysqli_prepare(
-                $conn,
-                "INSERT INTO tournament
-                (TournamentName, GameName, TournamentDate, StartTime, EntryFee, MaxPlayers, Status)
-                VALUES (?, ?, ?, ?, ?, ?, ?)"
-            );
-            mysqli_stmt_bind_param(
-                $stmt,
-                "ssssiis",
-                $name,
-                $game,
-                $date,
-                $time,
-                $entry_fee,
-                $max_players,
-                $status
-            );
-            if(mysqli_stmt_execute($stmt))
-            {
-                echo "<script>
-                        alert('Tournament added successfully.');
-                        window.location='manage_tournament.php';
-                      </script>";
-                exit();
-            }
-            else
-            {
-                $error = "Failed to add tournament: " . mysqli_error($conn);
-            }
+    else {
 
-            mysqli_stmt_close($stmt);
+        $entry_fee = (int)$entry_fee;
+        $max_players = (int)$max_players;
+
+        $stmt = mysqli_prepare(
+            $conn,
+            "INSERT INTO tournament
+            (TournamentName, GameName, TournamentDate, StartTime,
+            EntryFee, MaxPlayers, Status)
+            VALUES (?, ?, ?, ?, ?, ?, ?)"
+        );
+
+        mysqli_stmt_bind_param(
+            $stmt,
+            "ssssiis",
+            $name,
+            $game,
+            $date,
+            $time,
+            $entry_fee,
+            $max_players,
+            $status
+        );
+
+        if (mysqli_stmt_execute($stmt)) {
+
+            echo "<script>
+                    alert('Tournament added successfully.');
+                    window.location='manage_tournament.php';
+                  </script>";
+            exit();
+
+        } else {
+            $error = "Failed to add tournament.";
         }
+
+        mysqli_stmt_close($stmt);
     }
 }
-
 ?>
+
 <?php include 'admin_header.php'; ?>
 <div class="container">
     <div class="form-card">
@@ -84,12 +122,11 @@ if(isset($_POST['add_tournament']))
         <p class="subtitle">
             Create a new PlayStation tournament
         </p>
-        <?php if(isset($error)) { ?>
-
-            <div class="error">
-                <?= htmlspecialchars($error); ?>
-            </div>
-        <?php } ?>
+        <?php if($error !== '') { ?>
+    <div class="error">
+        <?= htmlspecialchars($error); ?>
+    </div>
+<?php } ?>
         <form method="POST">
 
             <label>
@@ -100,7 +137,7 @@ if(isset($_POST['add_tournament']))
                 type="text"
                 name="tournament_name"
                 placeholder="Example: FIFA 26 Championship"
-                required
+                value="<?= htmlspecialchars($_POST['tournament_name'] ?? '') ?>"
             >
 
             <label>
@@ -111,7 +148,6 @@ if(isset($_POST['add_tournament']))
                 type="text"
                 name="game_name"
                 placeholder="Example: FIFA 26"
-                required
             >
 
             <label>
@@ -121,7 +157,6 @@ if(isset($_POST['add_tournament']))
                 type="date"
                 name="tournament_date"
                 min="<?= date('Y-m-d'); ?>"
-                required
             >
 
             <label>
@@ -131,7 +166,6 @@ if(isset($_POST['add_tournament']))
             <input
                 type="time"
                 name="start_time"
-                required
             >
 
             <label>
@@ -143,7 +177,6 @@ if(isset($_POST['add_tournament']))
                 name="entry_fee"
                 value="250"
                 min="0"
-                required
             >
 
             <label>
@@ -154,16 +187,13 @@ if(isset($_POST['add_tournament']))
                 type="number"
                 name="max_players"
                 value="32"
-                min="2"
-                max="32"
-                required
             >
 
             <label>
                 Status
             </label>
 
-            <select name="status" required>
+            <select name="status">
 
                 <option value="Upcoming">
                     Upcoming

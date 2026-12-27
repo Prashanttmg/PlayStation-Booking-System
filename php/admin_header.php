@@ -141,6 +141,8 @@ th{
     <h2>NAMUZ ADMIN</h2>
     <a href="admin_dashboard.php">Dashboard</a>
 
+    <a href="manage_console.php">Manage Console</a>
+
     <a href="manage_users.php">Manage Users</a>
 
     <a href="manage_tournament.php">Manage Tournaments</a>
