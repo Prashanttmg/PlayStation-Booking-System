@@ -1,12 +1,32 @@
+
 <?php
-$servername = "localhost";
-$username = "root";
-$password = "";
-$database = "playstation";
 
-$conn = mysqli_connect($servername, $username, $password, $database);
+$databaseUrl = getenv("DATABASE_URL");
 
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
+if (!$databaseUrl) {
+    die("Database configuration missing.");
 }
+
+$url = parse_url($databaseUrl);
+
+$host = $url['host'];
+$user = urldecode($url['user']);
+$password = urldecode($url['pass']);
+$database = ltrim($url['path'], '/');
+$port = $url['port'] ?? 3306;
+
+$conn = new mysqli(
+    $host,
+    $user,
+    $password,
+    $database,
+    $port
+);
+
+if ($conn->connect_error) {
+    die("Database connection failed.");
+}
+
+$conn->set_charset("utf8mb4");
+
 ?>
