@@ -1,7 +1,7 @@
 
 <?php
 session_start();
-require_once 'config.php';
+require_once __DIR__ . '/config.php';
 
 if (isset($_POST['login'])) {
 
@@ -14,40 +14,44 @@ if (isset($_POST['login'])) {
          WHERE Email = ?"
     );
 
+    if (!$stmt) {
+        error_log($conn->error);
+        die("Login temporarily unavailable.");
+    }
+
     $stmt->bind_param("s", $Email);
     $stmt->execute();
 
     $result = $stmt->get_result();
+    $row = $result->fetch_assoc();
 
-    if ($row = $result->fetch_assoc()) {
+    if ($row && password_verify($Password, $row['Password'])) {
 
-        if (password_verify($Password, $row['Password'])) {
+        session_regenerate_id(true);
 
-            session_regenerate_id(true);
+        $_SESSION['UserID'] = $row['UserID'];
+        $_SESSION['Name'] = $row['FullName'];
+        $_SESSION['Role'] = $row['Role'];
 
-            $_SESSION['UserID'] = $row['UserID'];
-            $_SESSION['Name'] = $row['FullName'];
-            $_SESSION['Role'] = $row['Role'];
+        $stmt->close();
 
-            if ($row['Role'] === 'admin') {
-                header("Location: admin_dashboard.php");
-            } else {
-                header("Location: index.php");
-            }
-
-            exit();
-
+        if ($row['Role'] === 'admin') {
+            header("Location: admin_dashboard.php");
         } else {
-            echo "<script>alert('Invalid Password');</script>";
+            header("Location: index.php");
         }
 
-    } else {
-        echo "<script>alert('Email not registered');</script>";
-    }
+        exit();
 
-    $stmt->close();
+    } else {
+
+        $stmt->close();
+
+        echo "<script>alert('Invalid email or password');</script>";
+    }
 }
 ?>
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
