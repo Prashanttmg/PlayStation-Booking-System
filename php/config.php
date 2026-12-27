@@ -1,4 +1,3 @@
-
 <?php
 // Prevent accidental output from this file
 
