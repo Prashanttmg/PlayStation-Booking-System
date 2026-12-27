@@ -1,31 +1,37 @@
+
 <?php
 session_start();
-include 'config.php';
+require_once 'config.php';
 
-if(isset($_POST['login'])){
+if (isset($_POST['login'])) {
 
-    $Email = $_POST['email'];
-    $Password = $_POST['password'];
+    $Email = trim($_POST['email'] ?? '');
+    $Password = $_POST['password'] ?? '';
 
-    $sql = "SELECT UserID, FullName, Role, Password
-        FROM user
-        WHERE Email='$Email'";
+    $stmt = $conn->prepare(
+        "SELECT UserID, FullName, Role, Password
+         FROM user
+         WHERE Email = ?"
+    );
 
-    $result = mysqli_query($conn,$sql);
+    $stmt->bind_param("s", $Email);
+    $stmt->execute();
 
-    if(mysqli_num_rows($result) > 0){
+    $result = $stmt->get_result();
 
-        $row = mysqli_fetch_assoc($result);
-        if(password_verify($Password, $row['Password'])){
+    if ($row = $result->fetch_assoc()) {
+
+        if (password_verify($Password, $row['Password'])) {
+
+            session_regenerate_id(true);
 
             $_SESSION['UserID'] = $row['UserID'];
             $_SESSION['Name'] = $row['FullName'];
             $_SESSION['Role'] = $row['Role'];
 
-            if($row['Role'] == 'admin'){
+            if ($row['Role'] === 'admin') {
                 header("Location: admin_dashboard.php");
-            }
-            else{
+            } else {
                 header("Location: index.php");
             }
 
@@ -38,6 +44,8 @@ if(isset($_POST['login'])){
     } else {
         echo "<script>alert('Email not registered');</script>";
     }
+
+    $stmt->close();
 }
 ?>
 <!DOCTYPE html>
