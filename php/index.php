@@ -1,6 +1,6 @@
-<?php include 'header.php'; ?>
 <?php
 include 'config.php';
+include 'header.php';
 
 $events = [];
 
