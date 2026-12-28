@@ -1,6 +1,13 @@
 <?php
+session_start();
+
+echo '<pre>';
+print_r($_SESSION);
+echo '</pre>';
+
 include 'config.php';
 include 'header.php';
+
 
 $events = [];
 

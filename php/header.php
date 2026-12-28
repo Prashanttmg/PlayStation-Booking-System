@@ -3,6 +3,10 @@
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
+
+$isLoggedIn = !empty($_SESSION['UserID']);
+$userName = $_SESSION['Name'] ?? 'User';
+?>
 ?>
 
 <head>
@@ -275,29 +279,29 @@ header.scrolled .logo img {
 
         <div class="login">
 
-            <?php if(isset($_SESSION['UserID'])) { ?>
+    <?php if ($isLoggedIn) { ?>
 
-                <div class="user-menu">
+        <div class="user-menu">
 
-                    <button type="button" class="user-btn">
-                        👤 <?php echo htmlspecialchars($_SESSION['Name']); ?>
-                    </button>
+            <button type="button" class="user-btn">
+                👤 <?php echo htmlspecialchars($userName); ?>
+            </button>
 
-                    <div class="dropdown">
-                        <a href="booking.php">Book Now</a>
-                        <a href="my_booking.php">My Bookings</a>
-                        <a href="logout.php">Logout</a>
-                    </div>
-
-                </div>
-
-            <?php } else { ?>
-
-                <a href="login.php" class="login-btn">Login</a>
-
-            <?php } ?>
+            <div class="dropdown">
+                <a href="booking.php">Book Now</a>
+                <a href="my_booking.php">My Bookings</a>
+                <a href="logout.php">Logout</a>
+            </div>
 
         </div>
+
+    <?php } else { ?>
+
+        <a href="login.php" class="login-btn">Login</a>
+
+    <?php } ?>
+
+</div>
 
         <!-- MOBILE MENU BUTTON -->
         <button
