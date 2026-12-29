@@ -29,6 +29,7 @@ while ($row = mysqli_fetch_assoc($result)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="google-site-verification" content="7BOQ4xSt18HrjviE1atMpOQkRfJ4ihU7cw3o91jVLLs" />
     <title>Namuz PlayStation</title>
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="landing.css">
