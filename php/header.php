@@ -11,6 +11,11 @@ $userName = $_SESSION['Name'] ?? 'User';
 
 <head>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="google-site-verification" content="7BOQ4xSt18HrjviE1atMpOQkRfJ4ihU7cw3o91jVLLs" />
+<title>Namuz PlayStation | Gaming Center in Imadol, Lalitpur</title>
+    <meta name="description"
+    content="Visit Namuz PlayStation in Imadol, Lalitpur. Enjoy PS5, PS4 gaming, online bookings, tournaments and a premium gaming experience.">
+    <meta name="robots" content="index, follow">
 <style>
 * {
     margin: 0;
